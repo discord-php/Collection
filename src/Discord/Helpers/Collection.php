@@ -67,6 +67,7 @@ class Collection implements ExCollectionInterface
      *
      * @return ExCollectionInterface
      */
+    #[\NoDiscard('Returns the constructed Collection instance; use or return it.')]
     public static function from(array $items = [], ?string $discrim = 'id', ?string $class = null)
     {
         return new Collection($items, $discrim, $class);
@@ -80,10 +81,9 @@ class Collection implements ExCollectionInterface
      *
      * @return ExCollectionInterface
      */
+    #[\NoDiscard('Returns the constructed Collection instance; use or return it.')]
     public static function for(string $class, ?string $discrim = 'id')
     {
-        $items = [];
-
-        return new Collection($items, $discrim, $class);
+        return new Collection([], $discrim, $class);
     }
 }

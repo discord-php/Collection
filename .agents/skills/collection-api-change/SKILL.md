@@ -34,7 +34,7 @@ Never rename or remove a trait method, and never narrow a parameter type or wide
 - **Honour `$discrim`.** When inserting, key by `$item[$this->discrim]` (arrays) or `$item->{$this->discrim}` (objects); append when the key is `null` (keying on `null` is deprecated in PHP 8.5). When `$this->discrim === null`, the collection is a plain list.
 - **Honour `$class`.** Drop items that are not `instanceof $this->class` when it is set. Do not throw.
 - **Preserve keys** unless the method is explicitly a re-index (`values()`, `jsonSerialize(false)`). `map()` shows how to transform values while keeping keys.
-- **Prefer native array functions**, including the PHP 8.4 ones (`array_find`, `array_find_key`, `array_any`, `array_all`). Do not add Composer dependencies.
+- **Prefer native array functions**, including PHP 8.4–8.5+ ones (`array_first`, `array_last`, `array_find`, `array_find_key`, `array_any`, `array_all`). Do not add Composer dependencies.
 - **Type new code** with native parameter types. Existing untyped methods stay untyped for BC; their docblocks carry the types. Where a return type cannot be added yet, follow the existing `@todo This method will be typed to return ... in v11` note.
 
 ## Docblocks

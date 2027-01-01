@@ -7,7 +7,7 @@ description: Verify a change to the DiscordPHP Collection before committing or o
 
 This repo has no test suite of its own. The real tests live in DiscordPHP (`tests/CollectionsTest.php` and the repository tests, which exercise `CollectionTrait` through `AbstractRepositoryTrait`). Run the steps in order and report which ones ran; say so plainly when one could not run.
 
-All commands need **PHP 8.4 or newer** (`php -v`). The trait calls `array_find`, `array_any` and friends, so PHP 8.3 can lint but cannot run anything.
+All commands need **PHP 8.6 or newer** (`php -v`) on `main` (`8.4` and `8.0` maintenance branches target PHP 8.4+ and PHP 8.0+ respectively).
 
 ## 1. Lint
 
@@ -62,4 +62,4 @@ php scripts/sync-agent-skills.php --check
 
 ## Report
 
-In the PR description, list which of steps 1 to 4 ran, on which PHP version, and their results. If step 3 was skipped (no DiscordPHP checkout or no PHP 8.4), say so; the maintainer will run it.
+In the PR description, list which of steps 1 to 4 ran, on which PHP version, and their results. If step 3 was skipped (no DiscordPHP checkout or no PHP 8.6), say so; the maintainer will run it.

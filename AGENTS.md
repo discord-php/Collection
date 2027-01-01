@@ -15,7 +15,7 @@ This is the operating manual for AI coding agents (Codex, Claude Code, OpenCode,
 | `examples/collection_usage.php` | Runnable tour of the API; `examples/collection_usage_output.md` is its captured output. |
 | `phpdoc.dist.xml`, `.github/workflows/docs.yml` | phpDocumentor class reference published to `gh-pages`. |
 
-Namespace `Discord\` maps to `src/Discord/` (PSR-4). PHP `>=8.4` is required; the trait uses 8.4-only functions (`array_find`, `array_find_key`, `array_any`, `array_all`).
+Namespace `Discord\` maps to `src/Discord/` (PSR-4). PHP `>=8.6` is required on `main` (legacy `8.4` and `8.0` branches target older PHP lines); the trait uses PHP 8.4–8.5+ native functions (`array_first`, `array_last`, `array_find`, `array_find_key`, `array_any`, `array_all`).
 
 ## Non-negotiable rules
 
@@ -33,7 +33,7 @@ Namespace `Discord\` maps to `src/Discord/` (PSR-4). PHP `>=8.4` is required; th
 - Before any commit or PR: load the `collection-verify` skill and run its checks.
 - Docs, releases, or bumping DiscordPHP to a new Collection version: load `collection-release-docs`.
 
-There is no test suite or style config in this repo yet. Verification is `php -l`, running the example on PHP 8.4, and loading the change inside a DiscordPHP checkout (see `collection-verify`). Match DiscordPHP's style (`! $x` with a space, short arrays, aligned docblock columns); its `.php-cs-fixer.dist.php` is the reference.
+There is no test suite or style config in this repo yet. Verification is `php -l`, running the example on PHP 8.6, and loading the change inside a DiscordPHP checkout (see `collection-verify`). Match DiscordPHP's style (`! $x` with a space, short arrays, aligned docblock columns); its `.php-cs-fixer.dist.php` is the reference.
 
 ## Skills: one source, three agents
 
