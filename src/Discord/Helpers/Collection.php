@@ -82,8 +82,6 @@ class Collection implements ExCollectionInterface
      */
     public static function for(string $class, ?string $discrim = 'id')
     {
-        $items = [];
-
-        return new Collection($items, $discrim, $class);
+        return new Collection([], $discrim, $class);
     }
 }

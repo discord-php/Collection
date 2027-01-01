@@ -24,7 +24,6 @@ namespace Discord\Helpers;
  */
 trait CollectionTrait
 {
-
     /**
      * Gets an item from the collection.
      *
@@ -35,13 +34,19 @@ trait CollectionTrait
      */
     public function get(string $discrim, $key)
     {
-        if ($discrim === $this->discrim && isset($this->items[$key])) {
+        if ($key === null) {
+            return null;
+        }
+
+        if ($discrim === $this->discrim && (is_string($key) || is_int($key)) && isset($this->items[$key])) {
             return $this->items[$key];
         }
 
         foreach ($this->items as $item) {
-            if (is_array($item) && isset($item[$discrim]) && $item[$discrim] === $key) {
-                return $item;
+            if (is_array($item)) {
+                if (($item[$discrim] ?? null) === $key) {
+                    return $item;
+                }
             } elseif (is_object($item) && isset($item->{$discrim}) && $item->{$discrim} === $key) {
                 return $item;
             }
@@ -76,7 +81,7 @@ trait CollectionTrait
      */
     public function pull($key, $default = null)
     {
-        if (isset($this->items[$key])) {
+        if ($key !== null && isset($this->items[$key])) {
             $default = $this->items[$key];
             unset($this->items[$key]);
         }
@@ -91,15 +96,12 @@ trait CollectionTrait
      */
     public function shift()
     {
-        if (empty($this->items)) {
+        $key = array_key_first($this->items);
+        if ($key === null) {
             return null;
         }
 
-        reset($this->items);
-        $key = key($this->items);
-        $value = array_shift($this->items);
-
-        return [$key => $value];
+        return [$key => array_shift($this->items)];
     }
 
     /**
@@ -196,11 +198,9 @@ trait CollectionTrait
      */
     public function first()
     {
-        foreach ($this->items as $item) {
-            return $item;
-        }
+        $key = array_key_first($this->items);
 
-        return null;
+        return $key === null ? null : $this->items[$key];
     }
 
     /**
@@ -237,7 +237,7 @@ trait CollectionTrait
     public function has(...$keys): bool
     {
         foreach ($keys as $key) {
-            if (! isset($this->items[$key])) {
+            if ($key === null || ! isset($this->items[$key])) {
                 return false;
             }
         }
@@ -270,11 +270,15 @@ trait CollectionTrait
      */
     public function filter(callable $callback)
     {
+        if ($this->discrim === null) {
+            return new Collection(array_values(array_filter($this->items, $callback)), null, $this->class);
+        }
+
         $collection = new Collection([], $this->discrim, $this->class);
 
         foreach ($this->items as $item) {
             if ($callback($item)) {
-                $collection->push($item);
+                $collection->pushItem($item);
             }
         }
 
@@ -389,11 +393,7 @@ trait CollectionTrait
      */
     public function slice(int $offset, ?int $length = null, bool $preserve_keys = false)
     {
-        $items = $this->items;
-
-        $items = array_slice($items, $offset, $length, $preserve_keys);
-
-        return new Collection($items, $this->discrim, $this->class);
+        return new Collection(array_slice($this->items, $offset, $length, $preserve_keys), $this->discrim, $this->class);
     }
 
     /**
@@ -408,9 +408,11 @@ trait CollectionTrait
     {
         $items = $this->items;
 
-        is_callable($callback)
-            ? uasort($items, $callback)
-            : asort($items, $callback ?? SORT_REGULAR);
+        if (is_callable($callback)) {
+            uasort($items, $callback);
+        } else {
+            asort($items, $callback ?? SORT_REGULAR);
+        }
 
         return new Collection($items, $this->discrim, $this->class);
     }
@@ -433,7 +435,7 @@ trait CollectionTrait
             ? $items->jsonSerialize()
             : $items;
 
-        $diff = $callback && is_callable($callback)
+        $diff = $callback !== null
             ? array_udiff_assoc($this->items, $items, $callback)
             : array_diff($this->items, $items);
 
@@ -458,7 +460,7 @@ trait CollectionTrait
             ? $items->jsonSerialize()
             : $items;
 
-        $diff = $callback && is_callable($callback)
+        $diff = $callback !== null
             ? array_uintersect_assoc($this->items, $items, $callback)
             : array_intersect($this->items, $items);
 
@@ -504,10 +506,7 @@ trait CollectionTrait
      */
     public function map(callable $callback)
     {
-        $keys = array_keys($this->items);
-        $values = array_map($callback, array_values($this->items));
-
-        return new Collection(array_combine($keys, $values), $this->discrim, $this->class);
+        return new Collection(array_map($callback, $this->items), $this->discrim, $this->class);
     }
 
     /**
@@ -599,7 +598,7 @@ trait CollectionTrait
      */
     public function offsetExists($offset): bool
     {
-        return isset($this->items[$offset]);
+        return $offset !== null && isset($this->items[$offset]);
     }
 
     /**
@@ -612,7 +611,7 @@ trait CollectionTrait
     #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
-        return $this->items[$offset] ?? null;
+        return $offset === null ? null : ($this->items[$offset] ?? null);
     }
 
     /**
@@ -648,7 +647,9 @@ trait CollectionTrait
      */
     public function offsetUnset($offset): void
     {
-        unset($this->items[$offset]);
+        if ($offset !== null) {
+            unset($this->items[$offset]);
+        }
     }
 
     /**
